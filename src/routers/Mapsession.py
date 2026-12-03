@@ -50,7 +50,14 @@ class Mapsession(BaseAPI):
 
     @router.delete("/{id}")
     def delete_mapsession(self, id:int):
-        return []
+        mapsession = self.get_or_404(self.db, models.Mapsession, id)
+        self.db.delete(mapsession)
+        self.db.commit()
+        return {
+        "success": True,
+        "status_code": 200,
+        "message": "Mapsession deleted successfully"
+        }
 
 
 
