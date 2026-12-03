@@ -16,6 +16,12 @@ router = APIRouter(
 class MapCreate(BaseModel):
     mapsession_id: int
     name:str
+    methode: str
+    width: int
+    height: int
+    ursprung: str
+    karte: bytes
+
 
 class MapResponse(MapCreate):
     id: int
@@ -27,26 +33,28 @@ class MapResponse(MapCreate):
 class Maps(BaseAPI):
     db : Session = Depends(get_db)
 
-    @router.get("/")
+    @router.get("/", response_model=list[MapResponse])
     def get_maps(self):
-
-        return []
+        return self.db.query(models.Map).all()
 
     @router.get("/{id}")
     def get_map_by_id(self, id: int):
-        return self.get_or_404(self.db, models.Mapsession, id)
+        return self.get_or_404(self.db, models.Map, id)
 
     @router.post("/")
-    def create_loan(self):
-        return []
-
-    @router.patch("/")
-    def update_loan(self):
-        return []
+    def create_loan(self, item: MapCreate):
+        map = models.Map(**item.model_dump())
+        self.db.add(map)
+        self.db.commit()
+        self.db.refresh(map)
+        return map
 
     @router.delete("/{id}")
     def delete_loan(self, id:int):
-        return []
+        map = self.get_or_404(self.db, models.Map, id)
+        self.db.delete(map)
+        self.db.commit()
+        return HTTPException(status_code=200, detail="Map deleted successfully")
 
 
 

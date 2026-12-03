@@ -24,7 +24,7 @@ class Map(Base):
     mapsession_id = Column(Integer, ForeignKey("Mapsession.id"))
     name = Column(VARCHAR(16), index=True)
     methode = Column(VARCHAR(32))
-    widht = Column(Integer)
+    width = Column(Integer)
     height = Column(Integer)
     ursprung = Column(VARCHAR(128))
     karte = Column(BLOB)

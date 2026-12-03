@@ -53,10 +53,6 @@ class Robots(BaseAPI):
         robot = self.get_or_404(self.db, models.Robot, id)
         self.db.delete(robot)
         self.db.commit()
-        return {
-        "success": True,
-        "status_code": 200,
-        "message": "Robot deleted successfully"
-        }
+        return HTTPException(status_code=200, detail="Robot deleted successfully")
 
 

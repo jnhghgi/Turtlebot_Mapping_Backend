@@ -53,11 +53,7 @@ class Mapsession(BaseAPI):
         mapsession = self.get_or_404(self.db, models.Mapsession, id)
         self.db.delete(mapsession)
         self.db.commit()
-        return {
-        "success": True,
-        "status_code": 200,
-        "message": "Mapsession deleted successfully"
-        }
+        return HTTPException(status_code=200, detail="Mapsession deleted successfully")
 
 
 
