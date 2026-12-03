@@ -50,6 +50,13 @@ class Robots(BaseAPI):
 
     @router.delete("/{id}")
     def delete_robot(self, id:int):
-        return []
+        robot = self.get_or_404(self.db, models.Robot, id)
+        self.db.delete(robot)
+        self.db.commit()
+        return {
+        "success": True,
+        "status_code": 200,
+        "message": "Robot deleted successfully"
+        }
 
 
