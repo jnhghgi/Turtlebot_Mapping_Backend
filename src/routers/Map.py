@@ -21,6 +21,7 @@ class MapCreate(BaseModel):
     height: int
     ursprung: str
     karte: bytes
+    resolution: float
 
 
 class MapResponse(MapCreate):

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date, ForeignKey, Boolean, VARCHAR, BLOB
+from sqlalchemy import Column, Integer, String, Date, ForeignKey, Boolean, VARCHAR, BLOB, Double
 from sqlalchemy.orm import relationship
 
 from database import Base
@@ -28,4 +28,5 @@ class Map(Base):
     height = Column(Integer)
     ursprung = Column(VARCHAR(128))
     karte = Column(BLOB)
+    resolution = Column(Double)
 
