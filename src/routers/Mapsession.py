@@ -8,6 +8,7 @@ from sqlalchemy import true
 from sqlalchemy.orm import Session
 from datetime import date
 import models
+from auth import verify_api_key
 from database import get_db
 from routers.base import BaseAPI
 
@@ -31,6 +32,7 @@ class MapsessionResponse(MapsessionCreate):
 @cbv(router)
 class Mapsession(BaseAPI):
     db : Session = Depends(get_db)
+    api_key: str = Depends(verify_api_key)
 
     @router.get("/",response_model=list[MapsessionResponse])
     def get_mapsessions(self):

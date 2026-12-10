@@ -9,6 +9,7 @@ from sqlalchemy import true
 from sqlalchemy.orm import Session
 
 import models
+from auth import verify_api_key
 from routers.base import BaseAPI
 from database import get_db
 
@@ -30,6 +31,7 @@ class RobotResponse(RobotCreate):
 @cbv(router)
 class Robots(BaseAPI):
     db : Session = Depends(get_db)
+    api_key: str = Depends(verify_api_key)
 
     @router.get("/", response_model=list[RobotResponse])
     def get_robots(self):
