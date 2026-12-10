@@ -14,6 +14,7 @@ router = APIRouter(
 )
 
 class MapCreate(BaseModel):
+    model_config = ConfigDict(ser_json_bytes="base64")
     mapsession_id: int
     name:str
     methode: str
@@ -38,11 +39,11 @@ class Maps(BaseAPI):
     def get_maps(self):
         return self.db.query(models.Map).all()
 
-    @router.get("/{id}")
+    @router.get("/{id}", response_model=MapResponse)
     def get_map_by_id(self, id: int):
         return self.get_or_404(self.db, models.Map, id)
 
-    @router.post("/")
+    @router.post("/", response_model=MapCreate)
     def create_loan(self, item: MapCreate):
         map = models.Map(**item.model_dump())
         self.db.add(map)
