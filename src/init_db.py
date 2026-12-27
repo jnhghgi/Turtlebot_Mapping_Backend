@@ -1,33 +1,29 @@
 import random
-import struct
-import zlib
 from datetime import date, timedelta
 
 from database import Base, engine, SessionLocal
 import models
 
 
-def make_png(width, height):
-    """Creates a grayscale PNG of a simple room: white = free, black = wall."""
+def make_grid(width, height):
+    """Creates an occupancy grid of a simple room, one int8 per cell, row by row."""
     wall = max(4, width // 80)
     box_x = range(width * 2 // 5, width * 3 // 5)
     box_y = range(height * 2 // 5, height * 3 // 5)
 
-    rows = bytearray()
+    cells = bytearray()
     for y in range(height):
-        rows.append(0)  # PNG filter type of this row
         for x in range(width):
-            is_border = x < wall or y < wall or x >= width - wall or y >= height - wall
-            is_box = x in box_x and y in box_y
-            rows.append(0 if is_border or is_box else 254)
-
-    def chunk(kind, data):
-        return (struct.pack(">I", len(data)) + kind + data
-                + struct.pack(">I", zlib.crc32(kind + data)))
-
-    header = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
-            + chunk(b"IDAT", zlib.compress(bytes(rows))) + chunk(b"IEND", b""))
+            outside = x < wall or y < wall or x >= width - wall or y >= height - wall
+            is_wall = (x < 2 * wall or y < 2 * wall
+                       or x >= width - 2 * wall or y >= height - 2 * wall)
+            if outside:
+                cells.append(255)  # -1 as int8: unknown
+            elif is_wall or (x in box_x and y in box_y):
+                cells.append(100)  # occupied
+            else:
+                cells.append(0)    # free
+    return bytes(cells)
 
 
 def create_tables():
@@ -88,7 +84,7 @@ def seed_data():
                     width=width,
                     height=height,
                     ursprung=f"x={origin_x}, y={origin_y}, theta=0.0",
-                    karte=make_png(width, height),
+                    karte=make_grid(width, height),
                     resolution=random.choice([0.025, 0.05, 0.1]),
                 )
             )
