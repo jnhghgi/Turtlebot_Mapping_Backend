@@ -1,8 +1,33 @@
 import random
+import struct
+import zlib
 from datetime import date, timedelta
 
 from database import Base, engine, SessionLocal
 import models
+
+
+def make_png(width, height):
+    """Creates a grayscale PNG of a simple room: white = free, black = wall."""
+    wall = max(4, width // 80)
+    box_x = range(width * 2 // 5, width * 3 // 5)
+    box_y = range(height * 2 // 5, height * 3 // 5)
+
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)  # PNG filter type of this row
+        for x in range(width):
+            is_border = x < wall or y < wall or x >= width - wall or y >= height - wall
+            is_box = x in box_x and y in box_y
+            rows.append(0 if is_border or is_box else 254)
+
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data)))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(bytes(rows))) + chunk(b"IEND", b""))
 
 
 def create_tables():
@@ -63,8 +88,7 @@ def seed_data():
                     width=width,
                     height=height,
                     ursprung=f"x={origin_x}, y={origin_y}, theta=0.0",
-                    # Fake map data: random bytes (one byte per cell, capped at 4 KB)
-                    karte=bytes(random.getrandbits(8) for _ in range(min(width * height, 4096))),
+                    karte=make_png(width, height),
                     resolution=random.choice([0.025, 0.05, 0.1]),
                 )
             )
