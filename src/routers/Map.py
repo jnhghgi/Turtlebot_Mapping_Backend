@@ -15,7 +15,7 @@ router = APIRouter(
 )
 
 class MapCreate(BaseModel):
-    model_config = ConfigDict(ser_json_bytes="base64")
+    model_config = ConfigDict(ser_json_bytes="base64",val_json_bytes="base64")
     mapsession_id: int
     name:str
     methode: str
